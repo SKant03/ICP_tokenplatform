@@ -9,8 +9,8 @@ function Wallet() {
   const connect = async () => {
     const authClient = await AuthClient.create();
     await authClient.login({
-    //   identityProvider: "https://identity.ic0.app/#authorize",
-      identityProvider:"http://rdmx6-jaaaa-aaaaa-aaadq-cai.localhost:4943",
+      identityProvider: "https://identity.ic0.app/#authorize",
+      // identityProvider:"http://rdmx6-jaaaa-aaaaa-aaadq-cai.localhost:4943",
       onSuccess: async () => {
         const identity = authClient.getIdentity();
         const principal = identity.getPrincipal().toText();
