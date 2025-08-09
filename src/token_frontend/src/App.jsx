@@ -1,31 +1,28 @@
-import { useState } from 'react';
-import { token_backend } from 'declarations/token_backend';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import CreateToken from './pages/CreateToken';
+import TransferToken from './pages/TransferToken';
+import TokenList from './pages/TokenList';
+import Transactions from './pages/Transactions';
 
 function App() {
-  const [greeting, setGreeting] = useState('');
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    const name = event.target.elements.name.value;
-    token_backend.greet(name).then((greeting) => {
-      setGreeting(greeting);
-    });
-    return false;
-  }
-
   return (
-    <main>
-      <img src="/logo2.svg" alt="DFINITY logo" />
-      <br />
-      <br />
-      <form action="#" onSubmit={handleSubmit}>
-        <label htmlFor="name">Enter your name: &nbsp;</label>
-        <input id="name" alt="Name" type="text" />
-        <button type="submit">Click Me!</button>
-      </form>
-      <section id="greeting">{greeting}</section>
-    </main>
-  );
+    <Router>
+      <Navbar />
+      <div className="bg-[url(./asset/1.jpg)] w-full h-screen">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/create" element={<CreateToken />} />
+          <Route path="/transfer" element={<TransferToken />} />
+          <Route path="/tokens" element={<TokenList />} />
+          <Route path="/transactions" element={<Transactions />} />
+        </Routes>
+        <p>
+        </p>
+      </div>
+    </Router>
+  )
 }
 
 export default App;

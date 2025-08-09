@@ -1,0 +1,174 @@
+import React, { useEffect, useState } from "react";
+import { AuthClient } from "@dfinity/auth-client";
+import Home from "./Home";
+
+
+const App = () => {
+  const [authClient, setAuthClient] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [principal, setPrincipal] = useState(null);
+
+  useEffect(() => {
+    const initAuth = async () => {
+      const client = await AuthClient.create();
+      setAuthClient(client);
+
+      const isAuth = await client.isAuthenticated();
+      setIsAuthenticated(isAuth);
+
+      if (isAuth) {
+        const identity = client.getIdentity();
+        setPrincipal(identity.getPrincipal().toText());
+      }
+    };
+
+    initAuth();
+  }, []);
+
+  const login = async () => {
+    await authClient.login({
+      identityProvider: "http://rdmx6-jaaaa-aaaaa-aaadq-cai.localhost:4943",
+      onSuccess: async () => {
+        const identity = authClient.getIdentity();
+        setIsAuthenticated(true);
+        setPrincipal(identity.getPrincipal().toText());
+      },
+    });
+  };
+
+  const logout = async () => {
+    await authClient.logout();
+    setIsAuthenticated(false);
+    setPrincipal(null);
+  };
+
+  return (
+    <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
+      <h1>DFINITY Auth</h1>
+      {isAuthenticated ? (
+        <>
+          <Home principal={principal} />
+        </>
+      ) : (
+        <button onClick={login}>Login with Internet Identity</button>
+      )}
+    </div>
+  );
+
+};
+
+export default App;
+
+
+
+
+
+import { useState } from 'react';
+import { token_backend } from '../token_backend';
+import { Principal } from '@dfinity/principal';
+
+const Home = ({ principal }) => {
+  const [to, setTo] = useState("");
+  const [amount, setAmount] = useState(0);
+  const [balance, setBalance] = useState(0);
+  const [name, setName] = useState("");
+  const [symbol, setSymbol] = useState("");
+  const [imageUrl,  setImageUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const mint = async () => {
+    try {
+      setLoading(true);
+      const result = await token_backend.create_token(Principal.fromText(principal),name,symbol,imageUrl, BigInt(amount));
+      console.log(result);
+      if (result) {
+        alert('Tokens minted successfully!'+result);
+      } else {
+        alert('Minting failed: ');
+      }
+    } catch (error) {
+      alert("Error during minting: " + error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const checkBalance = async () => {
+    try {
+      setLoading(true);
+      const bal = await token_backend.balance_of(symbol,Principal.fromText(principal));
+      console.log(bal);
+      setBalance(Number(bal));
+    } catch (error) {
+      alert("Error getting balance: " + error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // const sendmoney = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const receiver = Principal.fromText(to);
+  //     const result = await token_backend.transfer_token(receiver, BigInt(amount));
+  //     if ('Ok' in result) {
+  //       alert('Tokens transferred successfully!');
+  //     } else {
+  //       alert('Transfer failed: ' + result.Err);
+  //     }
+  //   } catch (error) {
+  //     alert("Error during transfer: " + error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  return (
+    <div style={{ padding: "2rem" }}>
+      <h2>Fungible Token Interface</h2>
+      <p>Your ID: {principal?principal:"not authenticated"}</p>
+
+      <input
+        placeholder="Recipient Principal ID"
+        onChange={(e) => setTo(e.target.value)}
+        value={to}
+        style={{ margin: "0.5rem", width: "100%" }}
+      />
+      <input
+        placeholder="Amount"
+        type="number"
+        onChange={(e) => setAmount(e.target.value)}
+        value={amount}
+        style={{ margin: "0.5rem", width: "100%" }}
+      />
+      <input
+        placeholder='name-set'
+        onChange={(e) => setName(e.target.value)}
+        value = {name}
+        style={{ margin: "0.5rem", width: "100%" }}
+      />
+      <input
+        placeholder='symbol-set'
+        onChange={(e) => setSymbol(e.target.value)}
+        value = {symbol}
+        style={{ margin: "0.5rem", width: "100%" }}
+      />
+      <input
+        placeholder='image_url-set'
+        onChange={(e) => setImageUrl(e.target.value)}
+        value = {imageUrl}
+        style={{ margin: "0.5rem", width: "100%" }}
+      />
+
+
+      <button onClick={mint} disabled={loading}>Mint</button>
+      <button onClick={checkBalance} disabled={loading}>Check Balance</button>
+      {/* <button onClick={sendmoney} disabled={loading}>Send Tokens</button> */}
+
+      <p>Balance: {balance}</p>
+    </div>
+  );
+};
+
+export default Home;
+
